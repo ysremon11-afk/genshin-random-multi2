@@ -1,0 +1,1 @@
+# genshin-random-multi2
