@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171d2b">
+<title>原神ランダムマルチメーカー</title>
+<style>
+:root{color-scheme:dark;--bg:#111725;--panel:#1b2435;--panel2:#253149;--line:#39465f;--text:#f4f6fb;--muted:#aeb9cc;--accent:#9bc5ff;--gold:#f2d49a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#25324b 0,#111725 55%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+main{max-width:820px;margin:auto;padding:24px 15px 48px}.hero{text-align:center;padding:22px 10px 18px}.eyebrow{letter-spacing:.16em;color:var(--accent);font-size:.76rem;font-weight:700}.hero h1{font-size:clamp(1.7rem,6vw,2.5rem);margin:.35rem 0}.hero p{color:var(--muted);margin:0}
+.card{background:rgba(27,36,53,.96);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 8px 24px #0002}
+h2{font-size:1.13rem;margin:0 0 13px}h3{font-size:1rem;margin:0}.muted,.hint{color:var(--muted);font-size:.88rem}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.result{background:var(--panel2);border:1px solid #465773;border-radius:13px;padding:13px;text-align:center;min-height:68px;display:flex;align-items:center;justify-content:center;font-weight:700}.result.big{font-size:1.25rem}.character{display:flex;flex-direction:column;gap:3px}.character small{font-weight:400;color:var(--muted)}
+button,select,input,textarea{font:inherit}button{border:1px solid #6e8bb5;background:#304766;color:white;border-radius:11px;padding:10px 14px;cursor:pointer;font-weight:650}button:hover{filter:brightness(1.12)}button.primary{background:linear-gradient(135deg,#477ab8,#31527e);border-color:#83b6ef;width:100%;padding:14px;font-size:1.04rem}button.subtle{background:#263247;border-color:var(--line);padding:7px 11px;font-size:.88rem}
+fieldset{border:0;padding:0;margin:10px 0 0}legend{font-weight:650;margin-bottom:7px}.choices{display:flex;gap:8px;flex-wrap:wrap}.choice{display:flex;align-items:center;gap:7px;background:#222e43;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:.93rem}input[type=radio]{accent-color:#9bc5ff}
+input[type=number],textarea,select{width:100%;background:#121b2a;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}textarea{min-height:90px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:5px}.actions{display:flex;gap:8px;align-items:center}.actions button{white-space:nowrap}
+.pill{display:inline-block;background:#35445d;border-radius:99px;padding:4px 9px;font-size:.78rem;color:#dce8fb}.warning{color:#ffd7a1;background:#48372a;border-radius:10px;padding:10px;font-size:.88rem;margin-top:10px}.footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:20px}
+@media(max-width:480px){main{padding:14px 11px 35px}.card{padding:14px}.grid{gap:8px}.result{padding:10px 7px}.actions{width:100%}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div class="eyebrow">GENSHIN IMPACT FAN TOOL</div>
+  <h1>🎲 RANDOM MULTI</h1>
+  <p>原神ランダムマルチメーカー</p>
+  <p class="muted">キャラクター・縛り・ボスを運任せで決めよう！</p>
+</header>
+
+<section class="card">
+<h2>01｜キャラクター設定</h2>
+<fieldset><legend>抽選人数</legend><div class="choices" id="countChoices">
+<label class="choice"><input type="radio" name="count" value="1">1人</label>
+<label class="choice"><input type="radio" name="count" value="2">2人</label>
+<label class="choice"><input type="radio" name="count" value="3">3人</label>
+<label class="choice"><input type="radio" name="count" value="4" checked>4人</label>
+</div></fieldset>
+<fieldset><legend>抽選対象</legend><div class="choices">
+<label class="choice"><input type="radio" name="source" value="all" checked>全キャラクター</label>
+<label class="choice"><input type="radio" name="source" value="owned">所持キャラクターのみ</label>
+</div></fieldset>
+<div id="ownedArea" hidden style="margin-top:12px">
+<label class="hint" for="owned">所持キャラクター名を「、」区切りで入力（例：鍾離、胡桃、雷電将軍）</label>
+<textarea id="owned" placeholder="鍾離、胡桃、雷電将軍、ナヒーダ">鍾離、胡桃、楓原万葉、雷電将軍、ナヒーダ</textarea>
+<div class="hint" id="ownedCount"></div>
+</div>
+<div class="row" style="margin-top:15px"><h3>抽選キャラクター</h3><button class="subtle" id="rerollChars">↻ 引き直す</button></div>
+<div class="grid" id="characters"><div class="result muted">まだ抽選されていません</div></div>
+</section>
+
+<section class="card">
+<h2>02｜縛りルール</h2>
+<div class="row"><h3>元素縛り</h3><button class="subtle" id="rerollElements">↻ 引き直す</button></div>
+<div class="result big" id="elements" style="margin:9px 0 5px">未抽選</div><div class="hint">1〜4種類から抽選</div>
+<div class="row" style="margin-top:18px"><h3>地域縛り</h3><button class="subtle" id="rerollRegion">↻ 引き直す</button></div>
+<div class="result big" id="region" style="margin:9px 0 5px">未抽選</div>
+<div class="row" style="margin-top:18px"><h3>武器種縛り</h3><button class="subtle" id="rerollWeapons">↻ 引き直す</button></div>
+<div class="result big" id="weapons" style="margin:9px 0 5px">未抽選</div><div class="hint">1〜4種類から抽選</div>
+</section>
+
+<section class="card">
+<h2>03｜レベル範囲</h2>
+<fieldset><legend>設定方法</legend><div class="choices">
+<label class="choice"><input type="radio" name="levelMode" value="random" checked>範囲をランダム決定</label>
+<label class="choice"><input type="radio" name="levelMode" value="manual">自分で範囲を設定</label>
+</div></fieldset>
+<div class="two" id="manualRange" hidden style="margin-top:12px">
+<div class="field"><label for="minLv">最低レベル</label><input id="minLv" type="number" min="1" max="90" value="1"></div>
+<div class="field"><label for="maxLv">最高レベル</label><input id="maxLv" type="number" min="1" max="90" value="90"></div>
+</div>
+<div class="row" style="margin-top:14px"><div class="result big" id="level" style="flex:1">未抽選</div><button class="subtle" id="rerollLevel">↻ 範囲を引き直す</button></div>
+<div class="hint" style="margin-top:6px">Lv.1〜90の範囲。ランダム設定では異なる2つのレベルを選びます。</div>
+</section>
+
+<section class="card">
+<h2>04｜討伐ボス</h2>
+<div class="row"><div class="result big" id="boss" style="flex:1">未抽選</div><button class="subtle" id="rerollBoss">↻ 引き直す</button></div>
+</section>
+
+<div id="error" class="warning" hidden role="alert"></div>
+<button class="primary" id="drawAll">🎲 全部まとめてランダム抽選！</button>
+<button class="subtle" id="reset" style="width:100%;margin-top:9px">結果をリセット</button>
+<p class="footer">ファンメイドの非公式ツールです。ゲーム内データの完全収録を保証するものではありません。</p>
+</main>
+<script>
+const characters = ["旅人","アルベド","アルハイゼン","アンバー","イェラン","ウェンティ","胡桃","エウルア","カーヴェ","楓原万葉","甘雨","刻晴","珊瑚宮心海","神里綾華","神里綾人","北斗","香菱","行秋","魈","鍾離","タルタリヤ","ディルック","ナヒーダ","ニィロウ","ヌヴィレット","八重神子","雷電将軍","リネ","リネット","リオセスリ","フリーナ","クロリンデ","キィニチ","シロネン","マーヴィカ","チャスカ","シグウィン","千織","閑雲","セトス","シュヴルーズ","嘉明","綺良々","シャルロット","フレミネ","ドリー","レイラ","ファルザン","放浪者","白朮","ディシア","キャンディス","コレイ","セノ","ティナリ","早柚","九条裟羅","鹿野院平蔵","トーマ","雲菫","ヨォーヨ","カチーナ","オロルン","藍硯","イファ","スカーク","ファルカ"];
+const elements=["炎","水","風","雷","草","氷","岩"];
+const regions=["モンド","璃月","稲妻","スメール","フォンテーヌ","ナタ","ナド・クライ","スネージナヤ"];
+const weapons=["片手剣","両手剣","長柄武器","法器","弓"];
+const bosses=["風魔龍・トワリン","北風の狼・アンドリアス","公子・タルタリヤ","若陀龍王","淑女・シニョーラ","禍津御建鳴神命","正機の神","アペプのオアシス守護者","呑星の鯨","召使・アルレッキーノ","無相の風","無相の雷","無相の氷","無相の炎","無相の水","無相の岩","無相の草","爆炎樹","急凍樹","純水精霊","魔偶剣鬼","恒常からくり陣形","雷音権現","黄金の狼王","遺跡サーペント","兆載永劫ドレイク","風蝕ウェネト","深罪の浸礼者","山隠れの猊獣","秘源機巧デバイス","暴君・金焔のクク竜","地方伝説・異色三連星","地方伝説・湖辺のニニアン"];
+const $=id=>document.getElementById(id);
+const pick=(arr,n=1)=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,Math.min(n,a.length));};
+const selected=name=>document.querySelector(`input[name="${name}"]:checked`).value;
+const pool=()=>selected("source")==="all"?characters:[...new Set($("owned").value.split(/[、,，\n]/).map(s=>s.trim()).filter(Boolean))];
+function showError(msg=""){ $("error").textContent=msg; $("error").hidden=!msg; }
+function drawChars(){const p=pool(),n=Number(selected("count"));if(!p.length){showError("所持キャラクターを登録してね！");return false;}if(p.length<n){showError("登録キャラクター数が抽選人数より少ないよ！");return false;}
+$("characters").innerHTML=pick(p,n).map((c,i)=>`<div class="result character"><span class="pill">${i+1}人目</span><strong>${escapeHTML(c)}</strong></div>`).join("");showError();return true;}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function drawElements(){$("elements").textContent=pick(elements,1+Math.floor(Math.random()*4)).join("・");}
+function drawRegion(){$("region").textContent=pick(regions)[0];}
+function drawWeapons(){$("weapons").textContent=pick(weapons,1+Math.floor(Math.random()*4)).join("・");}
+function getRange(){if(selected("levelMode")==="random"){const a=1+Math.floor(Math.random()*89);return [a,a+1+Math.floor(Math.random()*(90-a))];}
+const a=Number($("minLv").value),b=Number($("maxLv").value);
+if($("minLv").value===""||$("maxLv").value===""||!Number.isInteger(a)||!Number.isInteger(b)||a<1||b>90||a>b)return null;return[a,b];}
+function drawLevel(){const r=getRange();if(!r){showError("レベルはLv.1〜90の範囲で、最低レベルを最高レベル以下に設定してね。");return false;}$("level").textContent=`Lv.${r[0]} 〜 Lv.${r[1]}`;showError();return true;}
+function drawBoss(){$("boss").textContent=pick(bosses)[0];}
+function drawAll(){const p=pool(),n=Number(selected("count"));if(!p.length||p.length<n){showError(!p.length?"所持キャラクターを登録してね！":"登録キャラクター数が抽選人数より少ないよ！");return;}const r=getRange();if(!r){showError("レベル範囲の設定を確認してね。");return;}drawChars();drawElements();drawRegion();drawWeapons();$("level").textContent=`Lv.${r[0]} 〜 Lv.${r[1]}`;drawBoss();showError();}
+$("rerollChars").addEventListener("click",drawChars);
+$("rerollElements").addEventListener("click",drawElements);
+$("rerollRegion").addEventListener("click",drawRegion);
+$("rerollWeapons").addEventListener("click",drawWeapons);
+$("rerollLevel").addEventListener("click",drawLevel);
+$("rerollBoss").addEventListener("click",drawBoss);
+$("drawAll").addEventListener("click",drawAll);
+$("reset").addEventListener("click",()=>{["characters","elements","region","weapons","level","boss"].forEach(id=>$(id).textContent="未抽選");$("characters").innerHTML='<div class="result muted">まだ抽選されていません</div>';showError();});
+document.querySelectorAll('input[name="source"]').forEach(el=>el.addEventListener("change",()=>{$("ownedArea").hidden=selected("source")!=="owned";}));
+document.querySelectorAll('input[name="levelMode"]').forEach(el=>el.addEventListener("change",()=>{$("manualRange").hidden=selected("levelMode")!=="manual";}));
+$("owned").addEventListener("input",()=>{$("ownedCount").textContent=`登録数：${pool().length}人`;});
+$("ownedCount").textContent=`登録数：${pool().length}人`;
+</script>
+</body>
+</html>
